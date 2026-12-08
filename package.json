@@ -2,7 +2,7 @@
   "name": "resharper-solution-menu",
   "displayName": "ReSharper Solution Menu",
   "description": "Right-click a .sln, .slnx, or .slnf file to open or close it in C# by ReSharper.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "publisher": "mostmand",
   "author": "Mohammad Hossein Mostmand",
   "license": "MIT",
@@ -67,34 +67,34 @@
       "explorer/context": [
         {
           "command": "resharperSolutionMenu.open",
-          "when": "resourceScheme == file && resourceExtname =~ /\\.(sln|slnx|slnf)$/ && resharper.activated && resharper.solution.openState === 'closed'",
+          "when": "resourceScheme == file && resourceExtname =~ /\\.(sln|slnx|slnf)$/ && !(resharper.solution.openState === 'opened' || resharper.solution.openState === 'loading')",
           "group": "navigation@20"
         },
         {
           "command": "resharperSolutionMenu.openReplacing",
-          "when": "resourceScheme == file && resourceExtname =~ /\\.(sln|slnx|slnf)$/ && resharper.activated && resharper.solution.openState === 'opened'",
+          "when": "resourceScheme == file && resourceExtname =~ /\\.(sln|slnx|slnf)$/ && (resharper.solution.openState === 'opened' || resharper.solution.openState === 'loading')",
           "group": "navigation@20"
         },
         {
           "command": "resharper.solution.close",
-          "when": "resourceScheme == file && resourceExtname =~ /\\.(sln|slnx|slnf)$/",
+          "when": "resourceScheme == file && resourceExtname =~ /\\.(sln|slnx|slnf)$/ && (resharper.solution.openState === 'opened' || resharper.solution.openState === 'loading')",
           "group": "navigation@21"
         }
       ],
       "editor/title/context": [
         {
           "command": "resharperSolutionMenu.open",
-          "when": "resourceScheme == file && resourceExtname =~ /\\.(sln|slnx|slnf)$/ && resharper.activated && resharper.solution.openState === 'closed'",
+          "when": "resourceScheme == file && resourceExtname =~ /\\.(sln|slnx|slnf)$/ && !(resharper.solution.openState === 'opened' || resharper.solution.openState === 'loading')",
           "group": "navigation@20"
         },
         {
           "command": "resharperSolutionMenu.openReplacing",
-          "when": "resourceScheme == file && resourceExtname =~ /\\.(sln|slnx|slnf)$/ && resharper.activated && resharper.solution.openState === 'opened'",
+          "when": "resourceScheme == file && resourceExtname =~ /\\.(sln|slnx|slnf)$/ && (resharper.solution.openState === 'opened' || resharper.solution.openState === 'loading')",
           "group": "navigation@20"
         },
         {
           "command": "resharper.solution.close",
-          "when": "resourceScheme == file && resourceExtname =~ /\\.(sln|slnx|slnf)$/",
+          "when": "resourceScheme == file && resourceExtname =~ /\\.(sln|slnx|slnf)$/ && (resharper.solution.openState === 'opened' || resharper.solution.openState === 'loading')",
           "group": "navigation@21"
         }
       ],
