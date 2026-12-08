@@ -1,5 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const path = require("path");
 const { createPickerRedirect, installSolutionPickerHook, loadVscodeForExtension, patchResharperBundle } = require("./redirect");
 
 const nestedSolution = "C:\\code\\mohaymen\\Analytics\\App\\App.sln";
@@ -15,14 +16,12 @@ function rootPickerItems() {
 test("loads the vscode API that belongs to the ReSharper extension", () => {
   const foreign = { window: { id: "resharper" } };
   const local = { window: { id: "caller" } };
+  const extensionPath = "C:\\extensions\\jetbrains.resharper-code-2026.3.2-universal";
   const loaded = loadVscodeForExtension((request, parent) => {
     assert.equal(request, "vscode");
-    assert.equal(
-      parent.filename,
-      "C:\\extensions\\jetbrains.resharper-code-2026.3.2-universal\\dist\\extension.js"
-    );
+    assert.equal(parent.filename, path.join(extensionPath, "dist", "extension.js"));
     return foreign;
-  }, "C:\\extensions\\jetbrains.resharper-code-2026.3.2-universal");
+  }, extensionPath);
   assert.equal(loaded, foreign);
   assert.notEqual(loaded, local);
 });
