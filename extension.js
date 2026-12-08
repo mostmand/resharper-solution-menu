@@ -1,6 +1,8 @@
 const path = require("path");
+const Module = require("module");
 const vscode = require("vscode");
-const { chooseQuickPickItem, isSolutionFile, isSolutionPicker } = require("./choose");
+const { isSolutionFile } = require("./choose");
+const { beginRedirect, ensureResharperBundle, loadVscodeForExtension } = require("./redirect");
 
 const RESHARPER_EXTENSION_ID = "JetBrains.resharper-code";
 const OPEN_COMMAND = "resharper.solution.open";
@@ -42,7 +44,26 @@ async function openClickedSolution(uri, replaceCurrent) {
     return;
   }
 
-  redirect = createPickerRedirect(target);
+  let bundle;
+  try {
+    bundle = ensureResharperBundle(resharper.extensionPath);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    vscode.window.showErrorMessage(`Could not prepare ReSharper to open ${path.basename(target.fsPath)}. ${message}`);
+    return;
+  }
+  if (bundle === "patched-now") {
+    vscode.window.showInformationMessage(
+      "Reload the window, then right-click the solution again. ReSharper needs to restart before it can open the file you clicked."
+    );
+    return;
+  }
+
+  redirect = beginRedirect(target, resharperWindow(resharper), {
+    error(message) {
+      vscode.window.showErrorMessage(message);
+    },
+  });
   try {
     if (replaceCurrent) {
       await vscode.commands.executeCommand(CLOSE_COMMAND);
@@ -54,7 +75,11 @@ async function openClickedSolution(uri, replaceCurrent) {
       },
       () => vscode.commands.executeCommand(OPEN_COMMAND)
     );
-    if (!redirect.sawPicker()) {
+    if (!redirect.invoked()) {
+      vscode.window.showInformationMessage(
+        "Reload the window, then right-click the solution again. ReSharper is still running the copy that shows this list."
+      );
+    } else if (!redirect.sawPicker()) {
       vscode.window.showWarningMessage("ReSharper did not ask which solution to open, so the clicked file was not selected.");
     }
   } catch (error) {
@@ -77,59 +102,16 @@ function resolveTarget(uri) {
   return undefined;
 }
 
-function createPickerRedirect(target) {
-  const window = vscode.window;
-  const originalPick = window.showQuickPick;
-  const originalDialog = window.showOpenDialog;
-  let sawPicker = false;
-
-  const patchedPick = async function (items, options, token) {
-    const list = await items;
-    const resolved = Array.isArray(list) ? list : [];
-    if (!isSolutionPicker(resolved, options)) {
-      return originalPick.call(window, items, options, token);
+function resharperWindow(resharper) {
+  try {
+    const api = loadVscodeForExtension(Module._load, resharper.extensionPath);
+    if (api && api.window && typeof api.window.showQuickPick === "function") {
+      return api.window;
     }
-    sawPicker = true;
-    const chosen = chooseQuickPickItem(resolved, target.fsPath);
-    if (!chosen) {
-      vscode.window.showErrorMessage(
-        `ReSharper could not find ${path.basename(target.fsPath)}. Use ReSharper's Open Solution command and browse to the file.`
-      );
-      return undefined;
-    }
-    return chosen;
-  };
-  window.showQuickPick = patchedPick;
-
-  const patchedDialog = async function (options) {
-    const filters = options && options.filters ? Object.values(options.filters).flat() : [];
-    const acceptsSolution = filters.some((extension) => /^(sln|slnx|slnf|csproj)$/i.test(String(extension)));
-    if (acceptsSolution) {
-      return [target];
-    }
-    return originalDialog.call(window, options);
-  };
-  window.showOpenDialog = patchedDialog;
-
-  if (window.showQuickPick !== patchedPick || window.showOpenDialog !== patchedDialog) {
-    window.showQuickPick = originalPick;
-    window.showOpenDialog = originalDialog;
-    throw new Error("Could not attach to ReSharper's solution picker.");
+  } catch (error) {
+    console.error(error);
   }
-
-  return {
-    sawPicker() {
-      return sawPicker;
-    },
-    restore() {
-      if (window.showQuickPick === patchedPick) {
-        window.showQuickPick = originalPick;
-      }
-      if (window.showOpenDialog === patchedDialog) {
-        window.showOpenDialog = originalDialog;
-      }
-    },
-  };
+  return vscode.window;
 }
 
 function deactivate() {

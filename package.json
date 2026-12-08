@@ -2,7 +2,7 @@
   "name": "resharper-solution-menu",
   "displayName": "ReSharper Solution Menu",
   "description": "Right-click a .sln, .slnx, or .slnf file to open or close it in C# by ReSharper.",
-  "version": "0.1.1",
+  "version": "0.1.3",
   "publisher": "mostmand",
   "author": "Mohammad Hossein Mostmand",
   "license": "MIT",
