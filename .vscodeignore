@@ -1,0 +1,7 @@
+.github/**
+scripts/**
+**/*.test.js
+.gitignore
+node_modules/**
+*.vsix
+.vscode-test/**

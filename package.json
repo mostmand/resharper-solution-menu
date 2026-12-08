@@ -1,0 +1,110 @@
+{
+  "name": "resharper-solution-menu",
+  "displayName": "ReSharper Solution Menu",
+  "description": "Right-click a .sln, .slnx, or .slnf file to open or close it in C# by ReSharper.",
+  "version": "0.1.0",
+  "publisher": "mostmand",
+  "author": "Mohammad Hossein Mostmand",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mostmand/resharper-solution-menu.git"
+  },
+  "bugs": {
+    "url": "https://github.com/mostmand/resharper-solution-menu/issues"
+  },
+  "homepage": "https://github.com/mostmand/resharper-solution-menu#readme",
+  "qna": "marketplace",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "resharper",
+    "solution",
+    "sln",
+    "slnx",
+    "slnf",
+    "csharp"
+  ],
+  "icon": "icon.png",
+  "galleryBanner": {
+    "color": "#1b1f23",
+    "theme": "dark"
+  },
+  "extensionDependencies": [
+    "JetBrains.resharper-code"
+  ],
+  "activationEvents": [
+    "onCommand:resharperSolutionMenu.open",
+    "onCommand:resharperSolutionMenu.openReplacing"
+  ],
+  "main": "./extension.js",
+  "scripts": {
+    "test": "node --test",
+    "package": "vsce package",
+    "publish:marketplace": "vsce publish"
+  },
+  "devDependencies": {
+    "@vscode/vsce": "^3.6.0"
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "resharperSolutionMenu.open",
+        "title": "Open Solution in ReSharper",
+        "category": "ReSharper"
+      },
+      {
+        "command": "resharperSolutionMenu.openReplacing",
+        "title": "Open Solution in ReSharper",
+        "category": "ReSharper"
+      }
+    ],
+    "menus": {
+      "explorer/context": [
+        {
+          "command": "resharperSolutionMenu.open",
+          "when": "resourceScheme == file && resourceExtname =~ /\\.(sln|slnx|slnf)$/ && resharper.activated && resharper.solution.openState === 'closed'",
+          "group": "navigation@20"
+        },
+        {
+          "command": "resharperSolutionMenu.openReplacing",
+          "when": "resourceScheme == file && resourceExtname =~ /\\.(sln|slnx|slnf)$/ && resharper.activated && resharper.solution.openState === 'opened'",
+          "group": "navigation@20"
+        },
+        {
+          "command": "resharper.solution.close",
+          "when": "resourceScheme == file && resourceExtname =~ /\\.(sln|slnx|slnf)$/",
+          "group": "navigation@21"
+        }
+      ],
+      "editor/title/context": [
+        {
+          "command": "resharperSolutionMenu.open",
+          "when": "resourceScheme == file && resourceExtname =~ /\\.(sln|slnx|slnf)$/ && resharper.activated && resharper.solution.openState === 'closed'",
+          "group": "navigation@20"
+        },
+        {
+          "command": "resharperSolutionMenu.openReplacing",
+          "when": "resourceScheme == file && resourceExtname =~ /\\.(sln|slnx|slnf)$/ && resharper.activated && resharper.solution.openState === 'opened'",
+          "group": "navigation@20"
+        },
+        {
+          "command": "resharper.solution.close",
+          "when": "resourceScheme == file && resourceExtname =~ /\\.(sln|slnx|slnf)$/",
+          "group": "navigation@21"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "resharper.solution.close",
+          "when": "view == resharper.solutionExplorer && viewItem =~ /canAddProject/ && resourceExtname =~ /\\.(sln|slnx|slnf)$/",
+          "group": "navigation@20"
+        }
+      ]
+    }
+  }
+}
