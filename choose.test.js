@@ -2,13 +2,13 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const { chooseQuickPickItem, isSolutionPicker, pathsEqual } = require("./choose");
 
-test("matches the clicked solution and ignores path case on Windows", () => {
+test("matches the clicked solution", () => {
   const items = [
     { label: "Other.sln", uri: { fsPath: "C:\\code\\Other.sln" } },
     { label: "Mine.slnx", uri: { fsPath: "C:\\code\\nested\\Mine.slnx" } },
     { label: "Search nested", action: "searchNested" },
   ];
-  const chosen = chooseQuickPickItem(items, "c:\\code\\nested\\mine.slnx");
+  const chosen = chooseQuickPickItem(items, "C:\\code\\nested\\Mine.slnx");
   assert.equal(chosen.label, "Mine.slnx");
 });
 
@@ -39,7 +39,12 @@ test("recognizes ReSharper's solution picker", () => {
   assert.equal(isSolutionPicker([{ label: "Something else" }], { placeHolder: "Select a color" }), false);
 });
 
-test("compares windows paths", () => {
-  assert.equal(pathsEqual("C:\\Code\\A.sln", "c:\\code\\A.sln"), true);
-  assert.equal(pathsEqual("C:\\Code\\A.sln", "C:\\Code\\B.sln"), false);
+test("compares windows paths case-insensitively on any runner", () => {
+  assert.equal(pathsEqual("C:\\Code\\A.sln", "c:\\code\\A.sln", "win32"), true);
+  assert.equal(pathsEqual("C:\\Code\\A.sln", "C:\\Code\\B.sln", "win32"), false);
+});
+
+test("compares posix paths case-sensitively", () => {
+  assert.equal(pathsEqual("/code/A.sln", "/code/A.sln", "linux"), true);
+  assert.equal(pathsEqual("/code/A.sln", "/code/a.sln", "linux"), false);
 });

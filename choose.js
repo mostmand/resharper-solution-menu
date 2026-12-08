@@ -6,13 +6,14 @@ function isSolutionFile(fsPath) {
   return SOLUTION_EXTENSIONS.has(path.extname(fsPath).toLowerCase());
 }
 
-function pathsEqual(left, right) {
+function pathsEqual(left, right, platform = process.platform) {
   if (!left || !right) {
     return false;
   }
+  const pathApi = platform === "win32" ? path.win32 : path.posix;
   const normalize = (value) => {
-    const resolved = path.resolve(value);
-    return process.platform === "win32" ? resolved.toLowerCase() : resolved;
+    const resolved = pathApi.resolve(value);
+    return platform === "win32" ? resolved.toLowerCase() : resolved;
   };
   return normalize(left) === normalize(right);
 }
